@@ -1,4 +1,4 @@
-# Verzija 3: paralelno sa testovima proveravamo Terraform i Ansible fajlove sa casa 10
+# Verzija 4: kad sve prodje, pravimo Docker sliku i saljemo je na ghcr.io (Continuous Delivery)
 name: CI
 
 # Kada se workflow pokrece
@@ -77,3 +77,49 @@ jobs:
         run: |
           command -v ansible-playbook || pipx install ansible-core
           ansible-playbook --syntax-check -i localhost, infra/ansible/miniwebserver.yml
+
+  docker:
+    name: Docker slika
+    # Sliku pravimo tek kad prodju i testovi i provera infrastrukture
+    needs: [test, iac]
+    # Samo za push na main, ne za pull request
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # GITHUB_TOKEN ovog job-a sme da salje slike u GitHub Container Registry
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      # Promenljive upisane u $GITHUB_ENV vide svi sledeci koraci
+      - name: Ime i verzija slike
+        run: |
+          # ghcr.io trazi mala slova: ${VAR,,} pretvara vrednost u mala slova
+          echo "SLIKA=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          # Verzija je skraceni hash commit-a: ${VAR::7} je prvih 7 karaktera
+          echo "VERZIJA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: docker build
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$SLIKA:$VERZIJA" -t "$SLIKA:latest" .
+
+      # Pre slanja probamo sliku: jedan stari log mora da zavrsi u arhivi
+      - name: Proba slike
+        run: |
+          mkdir -p proba/logs proba/backups
+          touch -d "10 days ago" proba/logs/stari.log
+          docker run --rm -v "$PWD/proba/logs:/logs" -v "$PWD/proba/backups:/backups" "$SLIKA:$VERZIJA"
+          ls -l proba/backups/*.tar.gz
+
+      # Tajne se citaju kao ${{ secrets.IME }}; GITHUB_TOKEN GitHub pravi sam za svako pokretanje
+      - name: Prijava na ghcr.io
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: docker push
+        run: docker push --all-tags "$SLIKA"
