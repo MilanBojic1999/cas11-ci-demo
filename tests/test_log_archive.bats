@@ -59,3 +59,20 @@ teardown() {
     [ -f "$TEST_SOURCE/skorasnji.log" ]
     [ -z "$(ls -A "$TEST_BACKUP")" ]
 }
+
+@test "Ne brise logove ako arhiviranje ne uspe" {
+    # root moze da pise i u folder bez prava upisa, pa ovaj test ima smisla samo za obicnog korisnika
+    if [[ $EUID -eq 0 ]]; then
+        skip "test se ne pokrece kao root"
+    fi
+
+    touch -d "10 days ago" "$TEST_SOURCE/stari.log"
+    # Folder za arhive bez prava upisa (chmod 555 = r-x za sve), pa tar ne moze da napravi arhivu
+    chmod 555 "$TEST_BACKUP"
+
+    run "$SCRIPT" -s "$TEST_SOURCE" -b "$TEST_BACKUP"
+
+    [ "$status" -eq 1 ]
+    # Najvaznije: log nije obrisan
+    [ -f "$TEST_SOURCE/stari.log" ]
+}

@@ -53,10 +53,10 @@ fi
 
 # Pakujemo fajlove; sa -T - tar cita spisak fajlova sa standardnog ulaza
 echo "Arhiviram fajlove u $ARCHIVE_PATH..."
-REZULTAT=$(echo "$FILES_TO_ARCHIVE" | tar -czf "$ARCHIVE_PATH" -T -)
 
-# Originale brisemo samo ako je arhiviranje uspelo
-if [[ $REZULTAT -eq 0 ]]; then
+# Originale brisemo samo ako je arhiviranje uspelo: if direktno proverava izlazni kod tar-a
+# ($(...) daje ono sto komanda ispise, a ne njen izlazni kod)
+if echo "$FILES_TO_ARCHIVE" | tar -czf "$ARCHIVE_PATH" -T -; then
     echo "Arhiviranje uspesno, brisem originalne fajlove..."
     echo "$FILES_TO_ARCHIVE" | xargs rm
     echo "Gotovo."
