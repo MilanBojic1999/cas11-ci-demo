@@ -44,7 +44,7 @@ ARCHIVE_PATH="${BACKUP_DIR}/arhiva_logova_${TIMESTAMP}.tar.gz"
 
 # Trazimo .log fajlove starije od DAYS dana
 echo "Trazim .log fajlove starije od $DAYS dana u $SOURCE_DIR..."
-FILES_TO_ARCHIVE="$(find "$SOURCE_DIR" -name "*.log" -type f -mtime +"$DAYS")"
+FILES_TO_ARCHIVE="$(find $SOURCE_DIR -name "*.log" -type f -mtime +"$DAYS")"
 
 if [[ -z $FILES_TO_ARCHIVE ]]; then
     echo "Nema log fajlova starijih od $DAYS dana."
