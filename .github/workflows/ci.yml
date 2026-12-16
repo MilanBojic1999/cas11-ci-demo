@@ -1,4 +1,4 @@
-# Verzija 1: na svaki push proveravamo skripte (sintaksa i shellcheck)
+# Verzija 2: posle provere skripti pokrecemo bats testove
 name: CI
 
 # Kada se workflow pokrece
@@ -33,3 +33,18 @@ jobs:
           command -v shellcheck || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
           shellcheck --version
           shellcheck src/*.sh
+
+  test:
+    name: Testovi (bats)
+    # Testove pokrecemo tek kad provera skripti prodje
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      - name: Instaliraj bats
+        uses: bats-core/bats-action@4.1.0
+
+      - name: Pokreni testove
+        run: bats tests/
