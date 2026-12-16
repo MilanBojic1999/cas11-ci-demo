@@ -1,0 +1,35 @@
+# Verzija 1: na svaki push proveravamo skripte (sintaksa i shellcheck)
+name: CI
+
+# Kada se workflow pokrece
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Dugme "Run workflow" na kartici Actions
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Provera skripti
+    # Svaki job dobija novu, praznu virtuelnu masinu (runner)
+    runs-on: ubuntu-latest
+    steps:
+      # Gotova akcija sa GitHub Marketplace-a: preuzima kod iz repozitorijuma
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      # run: obicne bash komande; korak pada cim neka komanda vrati izlazni kod razlicit od 0
+      - name: Provera sintakse (bash -n)
+        run: |
+          for skripta in src/*.sh; do
+            echo "Proveravam $skripta"
+            bash -n "$skripta"
+          done
+
+      - name: ShellCheck
+        run: |
+          command -v shellcheck || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          shellcheck --version
+          shellcheck src/*.sh
