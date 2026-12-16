@@ -1,4 +1,4 @@
-# Verzija 4: kad sve prodje, pravimo Docker sliku i saljemo je na ghcr.io (Continuous Delivery)
+# Verzija 5: nova slika ide na VM, posle rucnog odobrenja (okruzenje production)
 name: CI
 
 # Kada se workflow pokrece
@@ -23,7 +23,7 @@ jobs:
       # run: obicne bash komande; korak pada cim neka komanda vrati izlazni kod razlicit od 0
       - name: Provera sintakse (bash -n)
         run: |
-          for skripta in src/*.sh; do
+          for skripta in src/*.sh deploy/*.sh; do
             echo "Proveravam $skripta"
             bash -n "$skripta"
           done
@@ -32,7 +32,7 @@ jobs:
         run: |
           command -v shellcheck || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
           shellcheck --version
-          shellcheck src/*.sh
+          shellcheck src/*.sh deploy/*.sh
 
   test:
     name: Testovi (bats)
@@ -123,3 +123,23 @@ jobs:
 
       - name: docker push
         run: docker push --all-tags "$SLIKA"
+
+  deploy:
+    name: Deploy na VM
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Okruzenje production cuva podatke o VM-u i moze da trazi rucno odobrenje pre pokretanja
+    environment: production
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      # vars su obicne promenljive (vide se u logu), secrets su tajne (GitHub ih u logu zamenjuje sa ***)
+      - name: Pokreni deploy skriptu
+        run: deploy/deploy.sh "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}"
+        env:
+          VM_IP: ${{ vars.VM_IP }}
+          VM_USER: ${{ vars.VM_USER }}
+          VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
