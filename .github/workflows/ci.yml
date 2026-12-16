@@ -1,4 +1,4 @@
-# Verzija 2: posle provere skripti pokrecemo bats testove
+# Verzija 3: paralelno sa testovima proveravamo Terraform i Ansible fajlove sa casa 10
 name: CI
 
 # Kada se workflow pokrece
@@ -48,3 +48,32 @@ jobs:
 
       - name: Pokreni testove
         run: bats tests/
+
+  iac:
+    name: Provera infrastrukture
+    # Isto kao test: posle provere skripti, ali paralelno sa testovima
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      - name: Instaliraj Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      # fmt -check samo proverava format, nista ne menja
+      - name: terraform fmt
+        run: terraform -chdir=infra/terraform fmt -check -diff
+
+      # validate ne trazi Azure nalog: proverava samo da li je konfiguracija ispravna
+      - name: terraform validate
+        run: |
+          terraform -chdir=infra/terraform init -backend=false -input=false
+          terraform -chdir=infra/terraform validate
+
+      # syntax-check se ne povezuje na VM, zato je dovoljan bilo kakav inventory
+      # (upozorenje "Could not match supplied host pattern, ignoring: web" je zato ocekivano)
+      - name: ansible-playbook --syntax-check
+        run: |
+          command -v ansible-playbook || pipx install ansible-core
+          ansible-playbook --syntax-check -i localhost, infra/ansible/miniwebserver.yml

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infrastructure as Code</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 720px;
+      margin: auto;
+      background: #020617;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      line-height: 1.6;
+      color: #cbd5f5;
+    }
+    ul {
+      margin-top: 1rem;
+      padding-left: 1.2rem;
+    }
+    li {
+      margin-bottom: 0.5rem;
+    }
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Infrastructure as Code</h1>
+    <p>
+      <strong>Infrastructure as Code</strong> (IaC) znaci da servere, mreze i ostale
+      resurse u oblaku opisujemo kodom, umesto da ih rucno pravimo klikom ili komandama.
+      Sa tim kodom radimo isto kao sa programom: cuvamo ga na git-u, pregledamo i testiramo.
+    </p>
+
+    <ul>
+      <li>Okruzenje mozemo da napravimo ponovo, isto, koliko god puta zelimo</li>
+      <li>Pravljenje i podesavanje servera je automatsko</li>
+      <li>Dev, test i prod okruzenja su ista</li>
+      <li>Manje rucnih gresaka i brzi oporavak kad nesto pukne</li>
+    </ul>
+
+    <p>
+      Ovu masinu je napravio <strong>Terraform</strong>, a nginx i ovu stranicu
+      je postavio <strong>Ansible</strong>.
+    </p>
+
+    <div class="footer">
+      Masina {{ ansible_hostname }}, {{ ansible_distribution }} {{ ansible_distribution_version }},
+      privatna IP adresa {{ ansible_default_ipv4.address }}
+    </div>
+  </div>
+</body>
+</html>
