@@ -1,0 +1,5 @@
+# Skripte uvek sa Linux krajevima redova, i kad ih neko izmeni na Windows-u
+# (sa Windows krajem reda bash prijavljuje $'\r': command not found)
+*.sh   text eol=lf
+*.bats text eol=lf
+*.yml  text eol=lf

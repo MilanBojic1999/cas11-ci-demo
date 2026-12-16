@@ -1,0 +1,12 @@
+# Arhive koje skripta pravi kad je probamo lokalno
+backups/
+*.tar.gz
+
+# Terraform: provideri i stanje (u stanju su i tajne) nikad ne idu na git (cas 10)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Privatni kljucevi
+*.pem
